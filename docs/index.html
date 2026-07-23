@@ -46,6 +46,45 @@
     margin: -40px auto 60px;
     padding: 0 20px;
   }
+
+  .os-switch {
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .os-switch .group {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: 0 6px 20px rgba(20, 20, 40, 0.08);
+    gap: 4px;
+  }
+  .os-switch button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .os-switch button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+
   section.card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -184,6 +223,11 @@
     padding: 20px;
   }
   footer a { color: var(--accent-dark); }
+
+  /* OS別出し分け: bodyのdata-os属性で表示を切り替える */
+  body[data-os="mac"] .win-only { display: none !important; }
+  body[data-os="win"] .mac-only { display: none !important; }
+
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #14161c;
@@ -198,10 +242,11 @@
     .flow span.step { background: #232838; }
     details { background: #191c24; }
     .badge { background: #232838; }
+    .os-switch .group { background: var(--card); }
   }
 </style>
 </head>
-<body>
+<body data-os="mac">
 
 <header class="hero">
   <h1>Claude Code × GitHub 連携ガイド</h1>
@@ -210,13 +255,20 @@
 
 <main>
 
+  <div class="os-switch">
+    <div class="group" role="group" aria-label="お使いのパソコンを選択">
+      <button type="button" id="btn-mac" aria-pressed="true">🍎 Mac</button>
+      <button type="button" id="btn-win" aria-pressed="false">🪟 Windows</button>
+    </div>
+  </div>
+
   <section class="card">
     <h2><span class="icon">?</span>このガイドについて</h2>
     <p>
       Claude Code はターミナル上で動くAIアシスタントで、<code>git</code> や <code>gh</code>（GitHub CLI）といったコマンドを実行してリポジトリを操作できます。
-      ただし、それには「このMacがGitHubアカウントとしてログイン済みである」ことが前提です。このページでは、その準備を初めての人でもできるように順番に説明します。
+      ただし、それには「このパソコンがGitHubアカウントとしてログイン済みである」ことが前提です。このページでは、その準備を初めての人でもできるように順番に説明します。
     </p>
-    <p class="muted">対象読者：GitHubアカウントは持っているが、ターミナルからの操作はまだしたことがない人。</p>
+    <p class="muted">対象読者：GitHubアカウントは持っているが、ターミナルからの操作はまだしたことがない人。上のボタンでMac / Windowsを選ぶと、手順がお使いの環境向けに切り替わります。</p>
   </section>
 
   <section class="card">
@@ -242,15 +294,32 @@
         <strong>GitHubアカウントを用意する</strong>
         まだ持っていない場合は <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> で無料登録します。
       </li>
+
+      <li class="mac-only">
+        <strong>ターミナルを開く</strong>
+        「Launchpad」→「その他」→「ターミナル」、または Spotlight検索（<code>⌘ + Space</code>）で「ターミナル」と入力して開きます。
+      </li>
+      <li class="win-only">
+        <strong>PowerShellを開く</strong>
+        スタートメニューで「PowerShell」と検索して開きます（管理者権限は不要です）。
+      </li>
+
       <li>
         <strong>Gitがインストールされているか確認する</strong>
-        ターミナルで次を実行します。バージョンが表示されればOKです。
+        次を実行します。バージョンが表示されればOKです。
         <pre><code>git --version</code></pre>
-        Macでインストールされていない場合は、コマンド実行時に「Command Line Toolsをインストールしますか？」と聞かれるので、指示に従ってインストールします。
+        <span class="mac-only">Macで未インストールの場合は、実行時に「Command Line Toolsをインストールしますか？」と聞かれるので、指示に従ってインストールします。</span>
+        <span class="win-only">Windowsで未インストールの場合は <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com</a> からインストーラーをダウンロードし、基本は「Next」を押していくだけで導入できます。インストール後はPowerShellを開き直してください。</span>
       </li>
-      <li>
-        <strong>Homebrewを用意する（Macの場合）</strong>
+      <li class="mac-only">
+        <strong>Homebrewを用意する</strong>
         次のGitHub CLIのインストールに使います。未導入なら <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a> の手順に従ってインストールしてください。
+      </li>
+      <li class="win-only">
+        <strong>winget が使えるか確認する</strong>
+        Windows 10/11では標準搭載のはずです。次のコマンドでバージョンが表示されるか確認します。
+        <pre><code>winget --version</code></pre>
+        表示されない場合は Microsoft Store から「アプリ インストーラー」を更新してください。
       </li>
     </ol>
   </section>
@@ -258,11 +327,13 @@
   <section class="card">
     <h2><span class="icon">2</span>GitHub CLI（gh）をインストールする</h2>
     <p><code>gh</code> は、GitHubをターミナルから操作するための公式コマンドラインツールです。Claude Codeはこの<code>gh</code>と<code>git</code>を使ってGitHub上の操作を行います。</p>
-    <h3>Mac</h3>
-    <pre><code>brew install gh</code></pre>
-    <h3>Windows</h3>
-    <pre><code>winget install --id GitHub.cli</code></pre>
-    <p class="muted">インストール後、ターミナル（またはPowerShell）を開き直してください。</p>
+    <div class="mac-only">
+      <pre><code>brew install gh</code></pre>
+    </div>
+    <div class="win-only">
+      <pre><code>winget install --id GitHub.cli</code></pre>
+    </div>
+    <p class="muted">インストール後、<span class="mac-only">ターミナル</span><span class="win-only">PowerShell</span>を開き直してください。</p>
   </section>
 
   <section class="card">
@@ -282,11 +353,13 @@
     <p>ログインできたか確認します。</p>
     <pre><code>gh auth status</code></pre>
     <p>自分のアカウント名が <code>✓ Logged in to github.com account ...</code> のように表示されれば成功です。</p>
+    <p class="muted mac-only">認証情報はMacの「キーチェーンアクセス」に安全に保存されます。</p>
+    <p class="muted win-only">認証情報はWindowsの「資格情報マネージャー」に安全に保存されます。</p>
   </section>
 
   <section class="card">
     <h2><span class="icon">4</span>リポジトリを手元に用意する</h2>
-    <p>操作したいリポジトリをこのMacにコピー（クローン）します。</p>
+    <p>操作したいリポジトリを<span class="mac-only">このMac</span><span class="win-only">このパソコン</span>にコピー（クローン）します。</p>
     <pre><code>git clone https://github.com/ユーザー名/リポジトリ名.git
 cd リポジトリ名</code></pre>
     <p>このフォルダをClaude Codeの作業ディレクトリとして開けば、以降はClaude Codeに指示するだけで branch作成・commit・push・Pull Request・mergeまで実行できます。</p>
@@ -328,6 +401,16 @@ cd リポジトリ名</code></pre>
       <p>ghのトークンに <code>workflow</code> スコープが無いことが原因です。次のコマンドでスコープを追加できます。
       <pre><code>gh auth refresh -h github.com -s workflow</code></pre></p>
     </details>
+
+    <details class="win-only">
+      <summary><span class="badge">Q</span>winget install が「見つかりません」と出る</summary>
+      <p>Microsoft StoreからGitHub CLIを直接検索してインストールするか、<a href="https://github.com/cli/cli/releases" target="_blank" rel="noopener">github.com/cli/cli/releases</a> から <code>.msi</code> インストーラーをダウンロードしてください。</p>
+    </details>
+
+    <details class="mac-only">
+      <summary><span class="badge">Q</span>「開発元を検証できません」と表示されてブロックされる</summary>
+      <p>Homebrew経由でインストールしたコマンドで表示された場合は、通常そのまま実行して問題ありません。心配な場合は <code>brew doctor</code> で環境を確認してください。</p>
+    </details>
   </section>
 
 </main>
@@ -335,6 +418,32 @@ cd リポジトリ名</code></pre>
 <footer>
   <a href="../README.md">← リポジトリのREADMEに戻る</a>
 </footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var btnMac = document.getElementById('btn-mac');
+    var btnWin = document.getElementById('btn-win');
+
+    function setOS(os) {
+      body.setAttribute('data-os', os);
+      btnMac.setAttribute('aria-pressed', os === 'mac' ? 'true' : 'false');
+      btnWin.setAttribute('aria-pressed', os === 'win' ? 'true' : 'false');
+      try { localStorage.setItem('guide-os', os); } catch (e) {}
+    }
+
+    btnMac.addEventListener('click', function () { setOS('mac'); });
+    btnWin.addEventListener('click', function () { setOS('win'); });
+
+    var saved = null;
+    try { saved = localStorage.getItem('guide-os'); } catch (e) {}
+    if (saved === 'mac' || saved === 'win') {
+      setOS(saved);
+    } else if (navigator.platform && navigator.platform.toLowerCase().indexOf('win') !== -1) {
+      setOS('win');
+    }
+  })();
+</script>
 
 </body>
 </html>

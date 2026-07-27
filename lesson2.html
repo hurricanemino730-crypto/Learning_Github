@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 2：GitHubの基本を学ぼう | バイブコーディング入門</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand"><a href="index.html" style="color:#fff">バイブコーディング入門</a></div>
+    <nav>
+      <a href="lesson1.html">Section 1</a>
+      <a href="lesson2.html">Section 2</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="lesson-tag">Section 2</span>
+  <h1>GitHubの基本を学ぼう</h1>
+  <p>
+    バイブコーディングでAIと一緒に開発を進めるときも、変更履歴を管理し、チームで安全にコードを共有するための土台として <strong>GitHub</strong> が使われます。
+    今回は、次の5つの基本操作を、実際のリポジトリを使ったハンズオンで体験します。
+  </p>
+
+  <table>
+    <thead><tr><th>操作</th><th>一言でいうと</th></tr></thead>
+    <tbody>
+      <tr><td><strong>コミット（commit）</strong></td><td>変更履歴を1つの記録として保存する</td></tr>
+      <tr><td><strong>プッシュ（push）</strong></td><td>自分のPCの記録をGitHub（クラウド）に送る</td></tr>
+      <tr><td><strong>プルリクエスト（pull request）</strong></td><td>「この変更を取り込んでください」とお願いする</td></tr>
+      <tr><td><strong>マージ（merge）</strong></td><td>お願いされた変更を本流（main）に取り込む</td></tr>
+      <tr><td><strong>プル（pull）</strong></td><td>GitHub上の最新の内容を自分のPCに取り込む</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout blue">
+    <span class="label">教材リポジトリ</span>
+    <a href="https://github.com/hurricanemino730-crypto/Learning_Github" target="_blank" rel="noopener">github.com/hurricanemino730-crypto/Learning_Github</a>
+    ―― このリポジトリの <code>members.md</code> に自己紹介を1行追加して、プルリクエスト経由でmainブランチにマージするのがゴールです。
+  </div>
+
+  <h2>ハンズオン手順</h2>
+
+  <div class="step">
+    <div class="step-num">STEP 0</div>
+    <h3>リポジトリを手元にコピーする（clone）</h3>
+    <p>初回だけ実行します。</p>
+    <pre><code>git clone https://github.com/hurricanemino730-crypto/Learning_Github.git
+cd Learning_Github</code></pre>
+    <p><strong>何が起きた？</strong> GitHub上にあるリポジトリの全履歴が、自分のパソコンにまるごとコピーされました。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 1</div>
+    <h3>自分専用の作業ブランチを作る</h3>
+    <p>mainブランチを直接編集せず、自分の作業スペース（ブランチ）を作ってから作業するのがGitHubの基本ルールです。</p>
+    <pre><code>git checkout -b add-member-yourname</code></pre>
+    <p><code>yourname</code> の部分は自分の名前やニックネームに置き換えてください（例：<code>add-member-taro</code>）。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 2</div>
+    <h3>ファイルを編集する</h3>
+    <p><code>members.md</code> をエディタで開き、一番下に自己紹介を1行追加して保存します。</p>
+    <pre><code>- 田中花子：マーケティングを学んでいます。よろしくお願いします！</code></pre>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 3</div>
+    <h3>コミット（commit）＝変更を記録する</h3>
+    <p>まず、何が変わったか確認します。</p>
+    <pre><code>git status
+git diff</code></pre>
+    <p>変更をコミット対象に追加し（ステージング）、記録します。</p>
+    <pre><code>git add members.md
+git commit -m "自己紹介を追加"</code></pre>
+    <p><strong>コミットとは？</strong> 「この時点のファイルの状態」に、メッセージ付きでラベルを貼って保存するイメージです。</p>
+    <pre><code>git log --oneline</code></pre>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 4</div>
+    <h3>プッシュ（push）＝GitHubに送る</h3>
+    <p>今の段階では、コミットは自分のパソコンの中にしかありません。GitHub（クラウド）に送ります。</p>
+    <pre><code>git push origin add-member-yourname</code></pre>
+    <p><strong>プッシュとは？</strong> 自分のPC内の変更履歴を、GitHub上のリポジトリに反映させる操作です。まだmainブランチには入っていません。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 5</div>
+    <h3>プルリクエスト（Pull Request）を作る</h3>
+    <ol>
+      <li>GitHubでリポジトリのページを開く</li>
+      <li>「Compare &amp; pull request」ボタンをクリック</li>
+      <li>タイトルに「〇〇の自己紹介を追加」のように入力</li>
+      <li>「Create pull request」をクリック</li>
+    </ol>
+    <p><strong>プルリクエストとは？</strong> 「自分のブランチの変更を、mainブランチに取り込んでください」とレビューをお願いする仕組みです。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 6</div>
+    <h3>マージ（merge）＝本流に取り込む</h3>
+    <ol>
+      <li>Pull Requestのページで内容を確認する</li>
+      <li>「Merge pull request」ボタンをクリック</li>
+      <li>「Confirm merge」をクリック</li>
+    </ol>
+    <p><strong>マージとは？</strong> プルリクエストで提案された変更を、実際にmainブランチに取り込む操作です。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">STEP 7</div>
+    <h3>プル（pull）＝最新の状態を取り込む</h3>
+    <pre><code>git checkout main
+git pull origin main</code></pre>
+    <p><strong>プルとは？</strong> GitHub上の最新の変更を、自分のパソコンに取り込む操作です。複数人で作業しているときは、こまめに <code>pull</code> することでコンフリクトを防げます。</p>
+  </div>
+
+  <h2>全体の流れ</h2>
+  <pre><code>git clone          … リポジトリをコピー（最初だけ）
+git checkout -b     … 作業用ブランチを作成
+（ファイルを編集）
+git add / commit    … 変更を記録（コミット）
+git push             … GitHubに送る（プッシュ）
+（GitHub上でPull Request作成）
+（GitHub上でマージ）
+git pull             … 最新の状態を取り込む（プル）</code></pre>
+
+  <h2>用語集</h2>
+  <table>
+    <thead><tr><th>用語</th><th>意味</th></tr></thead>
+    <tbody>
+      <tr><td>リポジトリ（repository）</td><td>ファイルとその変更履歴をまとめて保存する場所</td></tr>
+      <tr><td>クローン（clone）</td><td>GitHub上のリポジトリを自分のパソコンにコピーすること</td></tr>
+      <tr><td>ブランチ（branch）</td><td>mainから枝分かれした作業用のコピー。他の人の作業に影響を与えずに編集できる</td></tr>
+      <tr><td>ステージング（staging / add）</td><td>コミットする対象としてファイルを選ぶこと</td></tr>
+      <tr><td>コミット（commit）</td><td>変更内容をメッセージ付きで記録すること</td></tr>
+      <tr><td>プッシュ（push）</td><td>自分のパソコンの変更履歴をGitHubに送ること</td></tr>
+      <tr><td>プル（pull）</td><td>GitHub上の最新の内容を自分のパソコンに取り込むこと</td></tr>
+      <tr><td>プルリクエスト（pull request / PR）</td><td>「このブランチの変更をmainに取り込んでください」とお願いする仕組み</td></tr>
+      <tr><td>マージ（merge）</td><td>プルリクエストの変更を実際にmainブランチへ取り込む操作</td></tr>
+      <tr><td>コンフリクト（conflict）</td><td>複数人が同じ箇所を編集した際に、どちらを採用するか自動で決められない状態</td></tr>
+      <tr><td>main（メインブランチ）</td><td>プロジェクトの本流となるブランチ。通常はここが「完成版」として扱われる</td></tr>
+    </tbody>
+  </table>
+
+  <h2>つまずきやすいポイント Q&amp;A</h2>
+
+  <div class="qa">
+    <div class="q">Q. push したのにGitHubのmainに反映されない</div>
+    <div class="a">A. 正常です。プッシュしただけではmainには入りません。Pull Requestを作成してマージするまでmainは変わりません。</div>
+  </div>
+  <div class="qa">
+    <div class="q">Q. コミットメッセージは何を書けばいい？</div>
+    <div class="a">A. 「何をしたか」が一目で分かる短い一言でOKです（例：「自己紹介を追加」「誤字を修正」）。</div>
+  </div>
+  <div class="qa">
+    <div class="q">Q. プルリクエストとマージの違いは？</div>
+    <div class="a">A. プルリクエスト＝「取り込んでください」というお願い。マージ＝実際に取り込む操作。プルリクエストを作っただけではmainは変わりません。</div>
+  </div>
+  <div class="qa">
+    <div class="q">Q. pushする前にpullは必要？</div>
+    <div class="a">A. 他の人と同じブランチで作業している場合は、pushする前にpullしてコンフリクトを防ぐのが基本です。今回は各自別ブランチなので必須ではありません。</div>
+  </div>
+
+  <div class="page-nav">
+    <a href="lesson1.html">← Section 1：バイブコーディングとは何か</a>
+    <a href="index.html">トップに戻る →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  門田塾　バイブコーディング入門
+</footer>
+
+</body>
+</html>

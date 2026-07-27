@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Section 3：Claude Code × GitHub連携ガイド | バイブコーディング入門</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .guide {
+    --g-bg: #f7f8fb;
+    --g-card: #ffffff;
+    --g-text: #1f2430;
+    --g-muted: #5c6470;
+    --g-accent: #2f6fed;
+    --g-accent-dark: #1d4fbf;
+    --g-line: #e3e6ee;
+    --g-code-bg: #1f2430;
+    --g-code-text: #e9ecf5;
+    --g-step-num-bg: #2f6fed;
+  }
+  .guide .os-switch {
+    position: sticky;
+    top: 66px;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .guide .os-switch .group {
+    display: inline-flex;
+    background: var(--g-card);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: 0 6px 20px rgba(20, 20, 40, 0.08);
+    gap: 4px;
+  }
+  .guide .os-switch button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--g-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .guide .os-switch button[aria-pressed="true"] {
+    background: var(--g-accent);
+    color: #fff;
+  }
+  .guide section.card {
+    background: var(--g-card);
+    border: 1px solid var(--g-line);
+    border-radius: 16px;
+    padding: 28px clamp(18px, 4vw, 36px);
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(20, 20, 40, 0.04);
+  }
+  .guide section.card h2 {
+    font-size: 1.25rem;
+    margin-top: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--g-text);
+  }
+  .guide section.card h2 .icon {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: var(--g-accent);
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .guide h3 { font-size: 1.02rem; margin: 22px 0 8px; color: var(--g-text); border: none; }
+  .guide p { color: var(--g-text); }
+  .guide .muted { color: var(--g-muted); }
+  .guide code {
+    background: #eef1fa;
+    color: var(--g-accent-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .guide pre {
+    background: var(--g-code-bg);
+    color: var(--g-code-text);
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .guide pre code { background: none; color: inherit; padding: 0; }
+  .guide ol.steps {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    margin: 18px 0;
+  }
+  .guide ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 22px 44px;
+    border-left: 2px solid var(--g-line);
+    margin-left: 15px;
+  }
+  .guide ol.steps > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .guide ol.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: -15px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    background: var(--g-step-num-bg);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .guide ol.steps > li strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+  .guide table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.95rem;
+  }
+  .guide table th, .guide table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--g-line);
+    background: none;
+  }
+  .guide table th { color: var(--g-muted); font-weight: 600; width: 30%; }
+  .guide .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 18px 0;
+    font-size: 0.9rem;
+  }
+  .guide .flow span.step {
+    background: #eef2ff;
+    color: var(--g-accent-dark);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .guide .flow span.arrow { color: var(--g-muted); }
+  .guide details {
+    border: 1px solid var(--g-line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    background: #fafbfd;
+  }
+  .guide details summary { cursor: pointer; font-weight: 600; color: var(--g-text); }
+  .guide details p { margin: 10px 0 0; }
+  .guide .badge {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--g-accent-dark);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  body[data-os="mac"] .guide .win-only { display: none !important; }
+  body[data-os="win"] .guide .mac-only { display: none !important; }
+</style>
+</head>
+<body data-os="mac">
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand"><a href="index.html" style="color:#fff">バイブコーディング入門</a></div>
+    <nav>
+      <a href="lesson1.html">Section 1</a>
+      <a href="lesson2.html">Section 2</a>
+      <a href="lesson3.html">Section 3</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <span class="lesson-tag">Section 3</span>
+  <h1>Claude Code × GitHub 連携ガイド</h1>
+  <p>
+    ターミナルのClaude CodeからGitHubを操作したことがない人向けに、必要な準備からPull Requestの流れまでを1ページでまとめました。
+  </p>
+
+  <div class="guide">
+
+    <div class="os-switch">
+      <div class="group" role="group" aria-label="お使いのパソコンを選択">
+        <button type="button" id="btn-mac" aria-pressed="true">🍎 Mac</button>
+        <button type="button" id="btn-win" aria-pressed="false">🪟 Windows</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2><span class="icon">?</span>このガイドについて</h2>
+      <p>
+        Claude Code はターミナル上で動くAIアシスタントで、<code>git</code> や <code>gh</code>（GitHub CLI）といったコマンドを実行してリポジトリを操作できます。
+        ただし、それには「このパソコンがGitHubアカウントとしてログイン済みである」ことが前提です。このページでは、その準備を初めての人でもできるように順番に説明します。
+      </p>
+      <p class="muted">対象読者：GitHubアカウントは持っているが、ターミナルからの操作はまだしたことがない人。上のボタンでMac / Windowsを選ぶと、手順がお使いの環境向けに切り替わります。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">◎</span>全体像</h2>
+      <p>Claude Codeを使ったチーム開発は、次のサイクルで進みます。</p>
+      <div class="flow">
+        <span class="step">clone</span><span class="arrow">→</span>
+        <span class="step">branch</span><span class="arrow">→</span>
+        <span class="step">edit</span><span class="arrow">→</span>
+        <span class="step">commit</span><span class="arrow">→</span>
+        <span class="step">push</span><span class="arrow">→</span>
+        <span class="step">Pull Request</span><span class="arrow">→</span>
+        <span class="step">merge</span><span class="arrow">→</span>
+        <span class="step">pull</span>
+      </div>
+      <p class="muted">このガイドの目標は、上記サイクルのうち一番最初の「Claude CodeがGitHubを操作できる状態を作る」ところまでです。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">1</span>事前準備</h2>
+      <ol class="steps">
+        <li>
+          <strong>GitHubアカウントを用意する</strong>
+          まだ持っていない場合は <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> で無料登録します。
+        </li>
+
+        <li class="mac-only">
+          <strong>ターミナルを開く</strong>
+          「Launchpad」→「その他」→「ターミナル」、または Spotlight検索（<code>⌘ + Space</code>）で「ターミナル」と入力して開きます。
+        </li>
+        <li class="win-only">
+          <strong>PowerShellを開く</strong>
+          スタートメニューで「PowerShell」と検索して開きます（管理者権限は不要です）。
+        </li>
+
+        <li>
+          <strong>Gitがインストールされているか確認する</strong>
+          次を実行します。バージョンが表示されればOKです。
+          <pre><code>git --version</code></pre>
+          <span class="mac-only">Macで未インストールの場合は、実行時に「Command Line Toolsをインストールしますか？」と聞かれるので、指示に従ってインストールします。</span>
+          <span class="win-only">Windowsで未インストールの場合は <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com</a> からインストーラーをダウンロードし、基本は「Next」を押していくだけで導入できます。インストール後はPowerShellを開き直してください。</span>
+        </li>
+        <li class="mac-only">
+          <strong>Homebrewを用意する</strong>
+          次のGitHub CLIのインストールに使います。未導入なら <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a> の手順に従ってインストールしてください。
+        </li>
+        <li class="win-only">
+          <strong>winget が使えるか確認する</strong>
+          Windows 10/11では標準搭載のはずです。次のコマンドでバージョンが表示されるか確認します。
+          <pre><code>winget --version</code></pre>
+          表示されない場合は Microsoft Store から「アプリ インストーラー」を更新してください。
+        </li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">2</span>GitHub CLI（gh）をインストールする</h2>
+      <p><code>gh</code> は、GitHubをターミナルから操作するための公式コマンドラインツールです。Claude Codeはこの<code>gh</code>と<code>git</code>を使ってGitHub上の操作を行います。</p>
+      <div class="mac-only">
+        <pre><code>brew install gh</code></pre>
+      </div>
+      <div class="win-only">
+        <pre><code>winget install --id GitHub.cli</code></pre>
+      </div>
+      <p class="muted">インストール後、<span class="mac-only">ターミナル</span><span class="win-only">PowerShell</span>を開き直してください。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">3</span>GitHubにログインする</h2>
+      <p>次のコマンドを実行します。</p>
+      <pre><code>gh auth login</code></pre>
+      <p>対話形式の質問には、次のように答えます。</p>
+      <ol class="steps">
+        <li><strong>What account do you want to log into?</strong> → <code>GitHub.com</code></li>
+        <li><strong>What is your preferred protocol?</strong> → <code>HTTPS</code></li>
+        <li><strong>Authenticate Git with your GitHub credentials?</strong> → <code>Yes</code></li>
+        <li><strong>How would you like to authenticate?</strong> → <code>Login with a web browser</code></li>
+        <li>
+          表示されたワンタイムコードをコピーし、開いたブラウザでGitHubにログインしてコードを貼り付け、認可（Authorize）します。
+        </li>
+      </ol>
+      <p>ログインできたか確認します。</p>
+      <pre><code>gh auth status</code></pre>
+      <p>自分のアカウント名が <code>✓ Logged in to github.com account ...</code> のように表示されれば成功です。</p>
+      <p class="muted mac-only">認証情報はMacの「キーチェーンアクセス」に安全に保存されます。</p>
+      <p class="muted win-only">認証情報はWindowsの「資格情報マネージャー」に安全に保存されます。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">4</span>リポジトリを手元に用意する</h2>
+      <p>操作したいリポジトリを<span class="mac-only">このMac</span><span class="win-only">このパソコン</span>にコピー（クローン）します。</p>
+      <pre><code>git clone https://github.com/ユーザー名/リポジトリ名.git
+cd リポジトリ名</code></pre>
+      <p>このフォルダをClaude Codeの作業ディレクトリとして開けば、以降はClaude Codeに指示するだけで branch作成・commit・push・Pull Request・mergeまで実行できます。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">5</span>Claude Codeでよく使う操作</h2>
+      <table>
+        <tr><th>操作</th><td>一言でいうと</td></tr>
+        <tr><th>commit（コミット）</th><td>変更履歴を1つの記録として保存する</td></tr>
+        <tr><th>push（プッシュ）</th><td>自分のPCの記録をGitHub（クラウド）に送る</td></tr>
+        <tr><th>Pull Request</th><td>「この変更を取り込んでください」とお願いする</td></tr>
+        <tr><th>merge（マージ）</th><td>お願いされた変更を本流（main）に取り込む</td></tr>
+        <tr><th>pull（プル）</th><td>今いるブランチに対応する、GitHub上の最新内容を自分のPCに取り込む</td></tr>
+      </table>
+      <p class="muted">pullは「mainを取り込む」のではなく「今チェックアウトしているブランチに対応するリモートブランチを取り込む」操作である点に注意してください。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="icon">!</span>よくあるつまずき</h2>
+
+      <details>
+        <summary><span class="badge">Q</span>gh auth login でブラウザが開かない</summary>
+        <p>表示されたURLとワンタイムコードを手動でブラウザにコピーして開いてください。社内ネットワークやプロキシ環境ではブラウザが自動起動しないことがあります。</p>
+      </details>
+
+      <details>
+        <summary><span class="badge">Q</span>push しても Permission denied になる</summary>
+        <p><code>gh auth status</code> でログイン中のアカウントが、書き込み権限を持つアカウントかどうか確認してください。異なるアカウントでログインしている場合は <code>gh auth logout</code> のあと <code>gh auth login</code> をやり直します。</p>
+      </details>
+
+      <details>
+        <summary><span class="badge">Q</span>push が rejected（拒否）される</summary>
+        <p>リモート側に自分の知らない新しいコミットがある状態です。先に <code>git pull</code> して手元を最新化してから、もう一度 <code>git push</code> してください。</p>
+      </details>
+
+      <details>
+        <summary><span class="badge">Q</span>特定の操作（ワークフローファイルの変更など）だけ push できない</summary>
+        <p>ghのトークンに <code>workflow</code> スコープが無いことが原因です。次のコマンドでスコープを追加できます。
+        <pre><code>gh auth refresh -h github.com -s workflow</code></pre></p>
+      </details>
+
+      <details class="win-only">
+        <summary><span class="badge">Q</span>winget install が「見つかりません」と出る</summary>
+        <p>Microsoft StoreからGitHub CLIを直接検索してインストールするか、<a href="https://github.com/cli/cli/releases" target="_blank" rel="noopener">github.com/cli/cli/releases</a> から <code>.msi</code> インストーラーをダウンロードしてください。</p>
+      </details>
+
+      <details class="mac-only">
+        <summary><span class="badge">Q</span>「開発元を検証できません」と表示されてブロックされる</summary>
+        <p>Homebrew経由でインストールしたコマンドで表示された場合は、通常そのまま実行して問題ありません。心配な場合は <code>brew doctor</code> で環境を確認してください。</p>
+      </details>
+    </section>
+
+  </div>
+
+  <div class="page-nav">
+    <a href="lesson2.html">← Section 2：GitHubの基本を学ぼう</a>
+    <a href="index.html">トップに戻る →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  門田塾　バイブコーディング入門
+</footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var btnMac = document.getElementById('btn-mac');
+    var btnWin = document.getElementById('btn-win');
+
+    function setOS(os) {
+      body.setAttribute('data-os', os);
+      btnMac.setAttribute('aria-pressed', os === 'mac' ? 'true' : 'false');
+      btnWin.setAttribute('aria-pressed', os === 'win' ? 'true' : 'false');
+      try { localStorage.setItem('guide-os', os); } catch (e) {}
+    }
+
+    btnMac.addEventListener('click', function () { setOS('mac'); });
+    btnWin.addEventListener('click', function () { setOS('win'); });
+
+    var saved = null;
+    try { saved = localStorage.getItem('guide-os'); } catch (e) {}
+    if (saved === 'mac' || saved === 'win') {
+      setOS(saved);
+    } else if (navigator.platform && navigator.platform.toLowerCase().indexOf('win') !== -1) {
+      setOS('win');
+    }
+  })();
+</script>
+
+</body>
+</html>

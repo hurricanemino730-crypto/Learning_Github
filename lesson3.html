@@ -272,7 +272,15 @@
         </li>
         <li class="mac-only">
           <strong>Homebrewを用意する</strong>
-          次のGitHub CLIのインストールに使います。未導入なら <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a> の手順に従ってインストールしてください。
+          次のGitHub CLIのインストールに使います。未導入なら次のコマンドでインストールします。
+          <pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+          <span style="color:#b45309;font-weight:600">⚠ インストールしただけではまだ使えません。</span>
+          インストール完了後の画面に表示される「Next steps」の指示に従って、PATH（コマンドの場所をターミナルに教える設定）を通す必要があります。特にApple Silicon Mac（M1／M2／M3／M4）では必須の手順です。ターミナルで次を実行してください。
+          <pre><code>echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"</code></pre>
+          実行後、次のコマンドでバージョンが表示されればPATH設定は成功です。
+          <pre><code>brew --version</code></pre>
+          <span class="muted">※Intel Macの場合はインストール先が <code>/usr/local/bin</code> となり、標準で最初からPATHが通っているため、このPATH設定は不要です。</span>
         </li>
         <li class="win-only">
           <strong>winget が使えるか確認する</strong>
